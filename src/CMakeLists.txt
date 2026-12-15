@@ -388,6 +388,14 @@ MACRO(BuildBackendBlas VENDOR LIBRARY LINKER_FLAGS BACKEND_CODE)
     MESSAGE(STATUS "-- Linker Flags: ${LINKER_FLAGS}")
 
     #
+    # Macro arguments are substituted textually, i.e. every ${BACKEND_CODE}
+    # below would expand to the value given at the call site and ignore any
+    # SET(BACKEND_CODE ...) done inside this macro. Copy it into a real
+    # variable which can be updated afterwards.
+    #
+    SET(_BACKEND_CODE "${BACKEND_CODE}")
+
+    #
     # Configure the found backend
     #
     CheckBlasZdotcMKL("${LIBRARY}" "" ${FLEXIBLAS_INTEGER8})
@@ -406,9 +414,51 @@ MACRO(BuildBackendBlas VENDOR LIBRARY LINKER_FLAGS BACKEND_CODE)
 
     # Use the MKL Backend Code if it is MKL
     IF(_MKL_VERSION)
-        SET(BACKEND_CODE backends/intel_mkl/backend.c)
+        SET(_BACKEND_CODE backends/intel_mkl/backend.c)
+        #
+        # Detect the version of the MKL backend. cmake/mkl_version_detect.c
+        # prints the version of the MKL found in the backend libraries.
+        #
+        # The include directory for mkl.h: MKLROOT if set, otherwise the
+        # location used by the Debian/Ubuntu packages (/usr/include/mkl).
+        #
+        SET(_MKL_VERSION_DETECT_FLAG "")
+        IF ( DEFINED ENV{MKLROOT} AND NOT "$ENV{MKLROOT}" STREQUAL "" )
+            SET(_MKL_VERSION_DETECT_FLAG "-DINCLUDE_DIRECTORIES:PATH=$ENV{MKLROOT}/include")
+        ELSEIF ( EXISTS "/usr/include/mkl/mkl.h" )
+            SET(_MKL_VERSION_DETECT_FLAG "-DINCLUDE_DIRECTORIES:PATH=/usr/include/mkl")
+        ENDIF()
+        UNSET(_MKL_VERSION_DETECT_RUN CACHE)
+        UNSET(_MKL_VERSION_DETECT_COMPILE CACHE)
+        TRY_RUN(_MKL_VERSION_DETECT_RUN _MKL_VERSION_DETECT_COMPILE ${CMAKE_BINARY_DIR}
+            ${PROJECT_SOURCE_DIR}/cmake/mkl_version_detect.c
+            CMAKE_FLAGS "${_MKL_VERSION_DETECT_FLAG}"
+            LINK_LIBRARIES ${LIBRARY}
+            RUN_OUTPUT_VARIABLE _MKL_VERSION_STRING
+            COMPILE_OUTPUT_VARIABLE _MKL_VERSION_DETECT_COMPILE_OUTPUT
+            )
+        IF ( _MKL_VERSION_DETECT_COMPILE AND NOT _MKL_VERSION_DETECT_RUN )
+            MESSAGE(STATUS "-- MKL version: ${_MKL_VERSION_STRING}")
+            SET(${VENDOR}_MKL_VERSION "${_MKL_VERSION_STRING}")
+        ELSE()
+            MESSAGE(STATUS "-- MKL version: unknown (unable to build or run cmake/mkl_version_detect.c)")
+            IF (FIND_DEBUG)
+                MESSAGE(STATUS "_MKL_VERSION_DETECT_RUN : ${_MKL_VERSION_DETECT_RUN}")
+                MESSAGE(STATUS "_MKL_VERSION_DETECT_COMPILE: ${_MKL_VERSION_DETECT_COMPILE}")
+                MESSAGE(STATUS "_MKL_VERSION_DETECT_COMPILE_OUTPUT: ${_MKL_VERSION_DETECT_COMPILE_OUTPUT}")
+            ENDIF()
+        ENDIF()
+        SET(_MKL_SYMBOLS_FILE "${CMAKE_CURRENT_SOURCE_DIR}/backends/intel_mkl/symbols-${_MKL_VERSION_STRING}.c")
+        IF (EXISTS "${_MKL_SYMBOLS_FILE}")
+            MESSAGE(STATUS "Symbols file found.")
+            SET(_BACKEND_CODE ${_BACKEND_CODE} backends/intel_mkl/symbols-${_MKL_VERSION_STRING}.c)
+        ELSE()
+            MESSAGE(STATUS "Symbols file NOT found.")
+            SET(_BACKEND_CODE ${_BACKEND_CODE} backends/intel_mkl/symbols-2020.0.c)
+        ENDIF()
+        UNSET(_MKL_VERSION_DETECT_CMAKE_FLAGS)
     ENDIF()
-    MESSAGE(STATUS "-- backend code: ${BACKEND_CODE}")
+    MESSAGE(STATUS "-- backend code: ${_BACKEND_CODE}")
 
     SET(CMAKE_REQUIRED_LIBRARIES ${__CMAKE_REQUIRED_LIBRARIES})
 
@@ -430,8 +480,8 @@ MACRO(BuildBackendBlas VENDOR LIBRARY LINKER_FLAGS BACKEND_CODE)
         #
         # Create the wrapper
         #
-        MESSAGE(STATUS "Build flexiblas_${VENDOR} from ${BACKEND_CODE}")
-        ADD_LIBRARY(flexiblas_${ivendor} SHARED ${BACKEND_CODE})
+        MESSAGE(STATUS "Build flexiblas_${VENDOR} from ${_BACKEND_CODE}")
+        ADD_LIBRARY(flexiblas_${ivendor} SHARED ${_BACKEND_CODE})
         IF (FLEXIBLAS_INTEGER8 OR BLAS_INTERFACE64)
             SET(EXTRA_FLAGS "-DBACKEND_INTEGER8")
         ELSE ()

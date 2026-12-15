@@ -66,3 +66,5 @@ doc/logo/*.png
 *.tar.gz
 tools/python/env/*
 .vs
+src/backends/intel_mkl/generate/*.lst
+src/backends/intel_mkl/generate/symbols-*
