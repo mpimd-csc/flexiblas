@@ -15,20 +15,20 @@ before_script:
     - export CCACHE_BASEDIR="$PWD"
     - export CCACHE_DIR="$PWD/ccache"
     - export CCACHE_COMPILERCHECK=content
-    - ccache -M 1G
+    - ccache -M 512M
     - ccache --zero-stats || true
     - ccache --show-stats || true
 after_script:
     - export CCACHE_DIR="$PWD/ccache"
     - ccache --show-stats
 
-#default:
-#    cache:
-#        key: "$CI_JOB_NAME"
-#        paths:
-#            - ccache
-#        policy: pull-push
-#        when: 'always'
+default:
+  cache:
+    key: "$CI_JOB_NAME"
+    paths:
+      - ccache
+    policy: pull-push
+    when: 'always'
 
 stages:
         - publish

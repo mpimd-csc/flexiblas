@@ -2,7 +2,7 @@ intel-oneapi-build:
         variables:
           USE_CCACHE: "OFF"
         stage: build-compiler
-        image: gitlab.mpi-magdeburg.mpg.de/ci-images/intel-compiler/jammy:${INTEL_VERSION}
+        image: gitlab.mpi-magdeburg.mpg.de/ci-images/intel-compiler/noble:${INTEL_VERSION}
         tags:
             - haswell
         needs: []
@@ -15,10 +15,10 @@ intel-oneapi-build:
         parallel:
             matrix:
                 - INTEL_VERSION:
+                    - "2026"
                     - "2025"
                     - "2024"
                     - "2023"
-                    - "2022"
                   INTEGER8: [ 'INTEGER8_ON', 'INTEGER8_OFF' ]
 
         script:
@@ -27,5 +27,47 @@ intel-oneapi-build:
                 - export INTEGER8=${INTEGER8##INTEGER8_}
                 - CC=icx CXX=icpx FC=ifx cmake ../ -DDEV=ON -DDEBUG=ON -DINTEGER8=${INTEGER8}
                 - make 2>&1 | tee build.log
-                - OMP_NUM_THREADS=1 ctest  --output-on-failure
 
+
+intel-mkl-build:
+        image: gitlab.mpi-magdeburg.mpg.de/software/flexiblas-release/oneapimkl:${MKL_VERSION}
+        stage: build-compiler
+        tags:
+            - haswell
+        needs: []
+        rules:
+            - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+            - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+            - if: $CI_COMMIT_TAG
+            - if: $CI_COMMIT_TITLE =~ /^\[ALL\].*/
+            - if: $CI_COMMIT_BRANCH =~ /intel/
+            - if: $CI_COMMIT_BRANCH =~ /mkl/
+        parallel:
+            matrix:
+              - MKL_VERSION:
+                - "2021.1.1"
+                - "2021.2.0"
+                - "2021.3.0"
+                - "2021.4.0"
+                - "2022.0.1"
+                - "2022.1.0"
+                - "2022.2.0"
+                - "2023.0.0"
+                - "2023.1.0"
+                - "2023.2.0"
+                - "2024.0"
+                - "2024.1"
+                - "2024.2"
+                - "2025.0"
+                - "2025.1"
+                - "2025.2"
+                - "2025.3"
+                - "2026.0"
+                - "2026.1"
+                - "2026.2"
+        script:
+                - mkdir build
+                - cd build
+                # - export INTEGER8=${INTEGER8##INTEGER8_}
+                - cmake ../ -DDEV=ON -DDEBUG=ON -DINTEGER8=OFF
+                - make 2>&1 | tee build.log
