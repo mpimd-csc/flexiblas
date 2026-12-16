@@ -1,0 +1,17 @@
+FROM ubuntu:noble
+RUN apt update ; \
+    apt install -y debhelper devscripts cmake gfortran gcc ccache wget ca-certificates gnupg\
+    libatlas-base-dev \
+	libopenblas-openmp-dev libopenblas-pthread-dev libopenblas-serial-dev \
+	libopenblas64-openmp-dev libopenblas64-pthread-dev \
+	libopenblas64-serial-dev libblis-openmp-dev libblis-pthread-dev \
+	libblis-serial-dev libblis64-openmp-dev libblis64-pthread-dev \
+	libblis64-serial-dev libblas-dev libblas64-dev liblapack-dev \
+	liblapack64-dev
+RUN apt install -y wget gnupg
+RUN wget -qO- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | gpg --dearmor -o /usr/share/keyrings/oneapi-archive-keyring.gpg
+RUN echo "deb [signed-by=/usr/share/keyrings/oneapi-archive-keyring.gpg] https://apt.repos.intel.com/oneapi all main" | tee /etc/apt/sources.list.d/oneAPI.list
+ARG ONEAPI_VERSION=2026.0
+RUN apt update && apt install -y intel-oneapi-mkl-devel-${ONEAPI_VERSION}
+
+
