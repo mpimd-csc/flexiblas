@@ -1,5 +1,5 @@
-Next:
------
+3.6.0 (December 16, 2026)
+-------------------------
 - Import various bugfixes from GITHUB
   - Fix: use after free in src/hooks.c
   - Fix: Spell Check from lintian

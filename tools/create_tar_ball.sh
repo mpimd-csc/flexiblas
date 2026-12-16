@@ -4,7 +4,7 @@
 # Octave interface package. The version can be given as the first argument;
 # otherwise the default below is used, which is kept up to date by
 # tools/new-version.sh.
-VERSION=3.5.0
+VERSION=3.6.0
 if [ $# -ge 1 ]; then
     VERSION=$1
 fi

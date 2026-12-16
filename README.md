@@ -1,7 +1,7 @@
 FlexiBLAS - A BLAS and LAPACK wrapper library with runtime exchangeable backends
 ================================================================================
 
-**Version 3.5.0** - DOI: 10.5281/zenodo.17431921
+**Version 3.6.0** - DOI: 10.5281/zenodo.25239584
 
 **Project Website:** https://www.mpi-magdeburg.mpg.de/projects/flexiblas
 
