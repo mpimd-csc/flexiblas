@@ -59,8 +59,8 @@ jobs:
             links:
               link-blas: 1
               link-lapack: 1
-              link-cblas: 1
-              link-lapacke: 1
+              link-cblas: 0
+              link-lapacke: 0
             cc: gcc
             defaultblas: NETLIB
 #          - os: windows-latest
