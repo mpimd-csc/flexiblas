@@ -280,6 +280,7 @@ jobs:
         run: |
           cmake -B ${GITHUB_WORKSPACE}/build $GENERATOR_FLAG \
             -DCMAKE_BUILD_TYPE="Debug" \
+            -DLTO=OFF \
             -DCMAKE_INSTALL_PREFIX="${GITHUB_WORKSPACE}/usr" \
             ${{ matrix.integer8 && '-DINTEGER8=ON' || '' }} \
             ${{ matrix.links.link-blas && '-DSYS_BLAS_LIBRARY=$CI_LIB_BLAS' || '' }} \
