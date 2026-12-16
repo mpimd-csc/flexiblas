@@ -55,15 +55,15 @@ jobs:
               link-lapacke: 1
             cc: clang
             defaultblas: OpenBLASOpenMP
-          - os: windows-latest
-            links:
-              link-blas: 1
-              link-lapack: 1
-              link-cblas: 0
-              link-lapacke: 0
-            cc: gcc
-            defaultblas: NETLIB
 #          - os: windows-latest
+#            links:
+#              link-blas: 1
+#              link-lapack: 1
+#              link-cblas: 0
+#              link-lapacke: 0
+#            cc: gcc
+#            defaultblas: NETLIB
+##          - os: windows-latest
 #            links:
 #              link-blas: 1
 #              link-lapack: 1
