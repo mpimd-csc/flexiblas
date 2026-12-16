@@ -62,7 +62,7 @@ jobs:
               link-cblas: 1
               link-lapacke: 1
             cc: gcc
-            defaultblas: OpenBLASOpenMP
+            defaultblas: NETLIB
 #          - os: windows-latest
 #            links:
 #              link-blas: 1
